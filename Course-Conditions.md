@@ -1,6 +1,6 @@
 # Course conditions
 
-A course can be raced in other conditions than its scene sets, without copying the scene: other waves, another sky, another water colour or another tide. Each such version is a course of its own in the menus, with its own records and ghost. Added in issue #21.
+A course can be raced in other conditions than its scene sets, without copying the scene: other waves, another sky, another water colour, another tide, other waves per lap or another sun. Each such version is a course of its own in the menus, with its own records and ghost. Added in issue #21; the sun and the waves per lap in issue #54. [Weather](Weather) builds on it.
 
 ## How to use it
 
@@ -17,7 +17,7 @@ A course can be raced in other conditions than its scene sets, without copying t
   }
   ```
 
-  The tool writes `levels/gull_cove_swell.course.tres`, a `CourseInfo` with the id `gull_cove_swell` that points at Gull Cove's scene and map. A variant can set `waves` (a `WaveSet`), `environment` (an `Environment`), `water` (water shader parameters, numbers or `[r, g, b]` colours) and `lap_levels`. The name and conditions line default to the course's, and the menu order to the course's plus 400. `--reverse` and `--mirror` drop the variants.
+  The tool writes `levels/gull_cove_swell.course.tres`, a `CourseInfo` with the id `gull_cove_swell` that points at Gull Cove's scene and map. A variant can set `waves` (a `WaveSet`), `environment` (an `Environment`), `water` (water shader parameters, numbers or `[r, g, b]` colours, added to the spec's own), `lap_levels`, `lap_waves` (a `WaveSet` path per lap, or null to keep the lap before's waves) and `sun` (`{"color": [r, g, b], "energy": 0.7, "direction": [x, y, z]}`, each optional). The name and conditions line default to the course's, and the menu order to the course's plus 400. `--reverse` and `--mirror` drop the variants.
 - **By hand:** set `CourseInfo.overrides` to a `CourseConditions` resource in the Inspector. Files the tool writes are overwritten the next time it runs, so prefer the spec.
 - **From code:** `CourseConditions.apply_to(course)` sets the fields on a course scene. It works before the course enters the tree and on a course already in the tree.
 
@@ -29,8 +29,14 @@ A course can be raced in other conditions than its scene sets, without copying t
 | `environment` | `WorldEnvironment.environment` (sky, fog, ambient light) | the scene's sky |
 | `water_overrides` | adds to `OceanSurface.shader_overrides`, key by key; the scene's other keys stay | the scene's water |
 | `lap_levels` | `Course.lap_levels` (the tide) | the scene's tide |
+| `lap_waves` | `Course.lap_waves` (the waves per lap, see [Wave changes](Wave-Changes)) | the scene's waves per lap |
+| `sun_light_color` | the sun's light colour | alpha 0: the scene's colour |
+| `sun_light_energy` | the sun's energy; 0 turns the sun off (and hides it) | negative: the scene's energy |
+| `sun_direction` | the direction toward the sun | zero: the scene's direction |
 
-The sun (`DirectionalLight3D`) is not covered, so a night version of a day course would still have a bright sun.
+So a night version of a day course can dim the sun to moonlight.
+
+`apply_to()` also works on a course already in the tree: the waves, sky and water change at once, and the race moves the level toward the new tide.
 
 ## Decisions and why
 
@@ -42,12 +48,10 @@ The sun (`DirectionalLight3D`) is not covered, so a night version of a day cours
 
 ## Gull Cove Swell
 
-The example course is Gull Cove on `cove_swell.tres` at 100%, a third higher than Gull Cove's water (troughs to -1.81 m instead of -1.36 m). The issue asked for twice the height, but at 150% the troughs fall below the ramps' foot, 2 m under the rest level, and in the every-course test three of the four computer riders crashed, mostly into the ramps' front edge. At 110% one rider still hit the course rock at 315 m. Higher waves on this layout need a deeper ramp foot (`ramp_bottom` in the spec, as Ebb Reef uses).
-
-`cove_calm.tres` and `harbor_swell.tres` each set `amplitude_scale` twice, and Godot keeps the last value (0.75), so Gull Cove and Lantern Harbor ride the same water, and Gull Cove is not as calm as its conditions line says. This is not changed yet, because fixing it changes how both courses ride.
+The example course is Gull Cove on `cove_swell.tres` at 100%, twice Gull Cove's height (troughs to -1.81 m instead of -0.91 m). `Race` gives the course node the `CourseInfo`'s name, so the results and the announcer call it Gull Cove Swell. Higher was tried first. At 150% the troughs fall below the ramps' foot, 2 m under the rest level, and in the every-course test three of the four computer riders crashed, mostly into the ramps' front edge. At 110% one rider still hit the course rock at 315 m. Higher waves on this layout need a deeper ramp foot (`ramp_bottom` in the spec, as Ebb Reef uses).
 
 ## Tests
 
-- `test/scenarios/course_conditions.scenario.json` (`test/course_conditions.gd`): 16 checks on real course scenes. Each field is set, empty fields keep the scene's values, water parameters add to Lantern Harbor's own, applying to a course already in the tree works, and the shared material file is unchanged.
+- `test/scenarios/course_conditions.scenario.json` (`test/course_conditions.gd`): 24 checks on real course scenes. Each field is set (the sun and the waves per lap too), empty fields keep the scene's values, water parameters add to Lantern Harbor's own, applying to a course already in the tree works, and the shared material file is unchanged.
 - `test/scenarios/course_swell.scenario.json`: a one-lap time trial on Gull Cove Swell. The physics and the drawn water use the swell, and the record and ghost are saved under `gull_cove_swell` while Gull Cove's stay empty.
-- `test/scenarios/every_course.scenario.json` races Gull Cove Swell with the other courses: every rider finished, no crashes, at most 1 miss each (seed 1).
+- `test/scenarios/every_course.scenario.json` races Gull Cove Swell with the other courses: with no crashes.

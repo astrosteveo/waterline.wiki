@@ -5,7 +5,7 @@ A race can change its waves from one `WaveSet` preset to another over a given ti
 ## How to use it
 
 - **From a course:** set `Course.lap_waves` (Inspector group "Waves") to one `WaveSet` per lap, from the first. An empty entry keeps the waves of the lap before it, and empty entries all the way back mean the course's own waves (its `OceanSurface`'s). When the leader starts a lap whose waves differ, `Race` starts the change and emits `waves_changed(waves)`. `Course.wave_change_time` (default 20 s) sets how long it takes. This works like `Course.lap_levels` for the tide.
-- **From code:** `Ocean.change_waves(target, seconds)`. A future `Weather` resource (issue #23) can call it directly. Calling it again during a change starts the new change from the waves as they are at that moment.
+- **From code:** `Ocean.change_waves(target, seconds)`. [Weather](Weather) calls it (through `RaceWeather`) to change the weather during a race. Calling it again during a change starts the new change from the waves as they are at that moment.
 - **Lower level:** `WaveSet.changing_to(target, start_time, duration)` returns a new `WaveSet` that changes over wave time. `is_changing()`, `change_end()`, `change_weight(t)` and `finish_change()` describe and end it.
 
 ## Decisions and why

@@ -1,7 +1,62 @@
-Welcome to the waterline wiki!
+# Waterline
+
+A jet ski racer in Godot 4.7 (Forward+, typed GDScript, Jolt physics), a spiritual successor to a 1996 jet ski racer. All names, art, sound and courses are original. How to run it and the controls are in the [README](https://github.com/astrosteveo/waterline#readme). What's planned or broken is in the [issues](https://github.com/astrosteveo/waterline/issues).
+
+These pages explain how the game works and why. Each page covers one part of the game; update a page in the same change that alters what it describes.
 
 ## Pages
 
-- [Ocean shader](Ocean-Shader): decisions about how the sea surface is drawn, such as refraction.
-- [Course conditions](Course-Conditions): racing a course scene in other waves, sky, water colour or tide, as a course of its own.
-- [Wave changes](Wave-Changes): changing the waves from one preset to another during a race, per lap or from code.
+**The water and the craft**
+- [Water](Water): the waves, how the physics and the drawn water agree, the presets.
+- [Ocean shader](Ocean-Shader): how the sea surface is drawn, such as refraction.
+- [Wave changes](Wave-Changes): changing the waves during a race.
+- [Jet ski](Jet-Ski): the craft's physics, the chase camera, the tuning numbers.
+- [Crashes and stunts](Crashes-and-Stunts): crashes, remounting, stunts and landings.
+- [Craft and hull scenes](Craft-and-Hull-Scenes): craft of another shape, and real hull models.
+- [Riders and craft](Riders-and-Craft): the riders, the craft, their stats, the select screens.
+
+**Courses and races**
+- [Courses](Courses): how a course works, and the courses that ship.
+- [Course tool](Course-Tool): laying out a course from a spec, reversed and mirrored versions.
+- [Course conditions](Course-Conditions): racing a course in other waves, sky, water, tide or sun.
+- [Weather](Weather): weathers, forecasts, rain and wind.
+- [Races](Races): the race, the rules, the HUD, the results, the command line.
+- [Computer riders](Computer-Riders): the racing line, steering, traffic, skill and mistakes.
+- [Game modes](Game-Modes): the menus, championship, time trial, stunt mode, ghosts and records.
+- [Effects and sound](Effects-and-Sound): wake, spray, sound, the announcer, options.
+
+**Working on it**
+- [Testing](Testing): CI, the gdh scenarios, the every-course test, builds, and what the checks can't see.
+
+## Where things are
+
+```
+water/          WaveSet + GerstnerWave, the Ocean autoload, OceanSurface, the water shader,
+                Floater, ShoreMap; presets/ (the wave presets)
+environment/    sky shader, day and night environments, Sun, Terrain, Rock, Pier, LampPost,
+                HarborBuilding
+jetski/         JetSki, JetSkiTuning, RiderControls, PlayerInput; tuning/default.tres;
+                model/ (JetSkiModel and the hull paint shaders)
+cameras/        ChaseCamera, FreeCamera, CameraSwitcher
+course/         Course, CourseGate, CourseProgress, CourseInfo, CourseConditions, Buoy, Ramp,
+                StartGate, StuntRing
+craft/          CraftProfile, the four craft (.tres), example craft scenes, hulls/
+riders/         RiderProfile and the four riders (.tres)
+race/           Race (race.tscn), RaceRules, RacerState, AIDriver, RacingLine, TimeTrial,
+                StuntMode, ghosts, HUD, results, Announcer, PauseMenu
+weather/        Weather, Forecast, RaceWeather and the weathers (<id>.weather.tres)
+game/           the Game autoload (scene flow), Championship, CupInfo, Records, Settings
+cups/           the championship cups (<id>.cup.tres)
+menus/          the menus (main_menu.tscn is the main scene), MenuStyle, OptionsPanel
+effects/        Wake, Spray, EngineSound, Rain
+audio/          SoundBank (every sound, generated in code)
+levels/         the courses (<id>.tscn, <id>.course.tres, <id>_map.png, written by the
+                course tool), open_water.tscn (free ride), water_test.tscn
+props/          crate.tscn
+debug/          WaterProbe, DebugHud (F3), RideRecorder, DemoDriver
+tools/courses/  course_tool.py and one JSON spec per course
+test/           check_project.sh (CI), scenarios/, every_course.tscn, water_match.tscn,
+                tools/ (autodrive.py, rider_bench.py), craft/, fixtures/
+docs/screenshots/  screenshots of finished work
+physics_layers.gd  the physics layer bits (PhysicsLayers.SCENERY and so on)
+```
