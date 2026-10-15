@@ -12,7 +12,7 @@ A craft scene is `jetski/jetski.tscn` or an inherited scene of it. `JetSki` read
 - `StuntPivot`: the point the model turns about in a roll, flip or spin (`JetSki.stunt_pivot`).
 - `BoardingPoints`: its `Marker3D` children are where the swimming rider can climb on (`JetSki.boarding_points`); the rider swims to the nearest.
 
-A scene without `Seat`, `StuntPivot` or `BoardingPoints` keeps the values `jetski.tscn` has (`JetSki.DEFAULT_SEAT` and so on). The craft passes its seat to the model (`JetSkiModel.seat`), so the drawn seat and the physics seat can't disagree. A `CraftProfile`'s `scene` points at its craft scene; the four craft all use `jetski/jetski.tscn` today.
+A scene without `Seat`, `StuntPivot` or `BoardingPoints` keeps the values `jetski.tscn` has (`JetSki.DEFAULT_SEAT` and so on). The craft passes its seat to the model (`JetSkiModel.seat`), so the drawn seat and the physics seat can't disagree. A `CraftProfile`'s `scene` points at its craft scene: each of the four craft has its own (`craft/<id>.tscn`, below).
 
 **The long-hull example** (`craft/long_hull.tscn`, not in `Game.crafts`) is the base craft stretched by 30% along its length: a 3.5 m collision box instead of 2.7 m, buoyancy points from 1.63 m ahead of the middle to 1.69 m behind it (1.25 m and 1.3 m on the base craft), and the stern boarding point 2.1 m behind the middle instead of 1.7 m. The seat, stunt pivot, tuning and model stay the same. Measured on Whitecap Point, Marina alone on the computer driver for 3 laps:
 
@@ -41,13 +41,34 @@ The hull scene has no seat: the rider sits at the craft's `Seat` marker. A hull 
 
 The model keeps its painted materials in `_hull_materials` so that a rebuild frees the old meshes before their materials; the other way round, the renderer reported `Parameter "material" is null`.
 
-## The generated hull example
+## The four craft hulls
 
-`assets/generated/jetski_hull.glb` (`jetski_hull` in `assetgen.yaml`) is 2.9 m long, 1.39 m wide and 1.25 m high, 28,164 triangles, and white so that the paint shows. Every prompt that asked for a jet ski without a handlebar still drew one, so `jetski_hull_concept` draws the jet ski with its handlebar, and `jetski_hull` uses that image as a reference and edits the handlebar out. At 12,000 faces the shape came out lumpy; at 30,000 it matches the reference image. assetgen warns that about 5,500 faces cut through other faces; with the camera held still on the hull for 40 frames, no pixel changed.
+Each craft's hull is built by [kiln](https://github.com/astrosteveo/waterline/blob/main/pipeline/README.md) from a recipe in `art/models/craft/`: `_jetski.py` builds a jet ski from its proportions (`JetSki`), and `tradewind.py`, `swordfish.py`, `petrel.py` and `skipjack.py` each set their own. The parts:
 
-`craft/hulls/generated_hull.tscn` turns the model to face -Z and adds a handlebar: a 0.74 m bar and a short column under `Handlebar`, 1.38 m high and 0.42 m ahead of the middle. Its footrests are on the side decks (±0.48 m, 0.63 m high, 0.2 m behind the middle), and the paint lines are at 0.3 m (`BottomLine`) and 0.42 m (`TrimLine`, just under the black rub rail). `craft/generated_hull.tscn` is `jetski.tscn` with that hull and its `Seat` marker at 1.35 m high and 0.4 m behind the middle, 0.36 m above the top of the generated seat. It isn't in `Game.crafts`.
+- **Hull:** lofted cross-sections from a flat transom to a pointed bow: a vee bottom, a chine lip, flared sides, a black rub rail and a dark deck, about 26 sections.
+- **Hood:** a cowl from a steep back face at the seat, up to its peak under the handlebar, then down and wider over the bow deck.
+- **Console and seat:** the seat's pedestal between the footwells and a crowned seat on it; footwell mats either side; a jet nozzle out of the transom.
+- **Handlebar:** the bar, its clamp and two grips (0.33 m either side) under the `Handlebar` marker; the steering column below it doesn't turn.
+- **Markers:** `Handlebar`, `FootLeft`, `FootRight` (in the footwells a little ahead of the pelvis), `BottomLine` (3 cm above the chine amidships) and `TrimLine` (17 cm under the deck edge amidships).
+
+The hull, hood and the light parts are white, so they take the rider's colours: the bottom colour below the chine, a trim stripe, the hull colour above it and on the hood. The deck, console, seat, rub rail and handlebar keep their own dark colours. About 1,800 triangles each.
+
+| Craft | Length × beam | Shape | Seat marker | Stern boarding |
+|---|---|---|---|---|
+| Tradewind | 2.95 × 1.14 m | the base: an 18° vee, a rounded bow | (0, 1.16, 0.417) | 1.7 m |
+| Swordfish | 3.2 × 1.04 m | long, narrow and low: a fine bow, a 22° vee, a low hood | (0, 1.16, 0.517) | 1.85 m |
+| Petrel | 2.9 × 1.12 m | a deep 25° vee, wide chine lips, flared sides, a high bow and hood | (0, 1.16, 0.41) | 1.7 m |
+| Skipjack | 2.72 × 1.2 m | short and wide: a flat 13° bottom, small chines, a blunt bow, a tall hood | (0, 1.16, 0.33) | 1.61 m |
+
+Each craft scene (`craft/<id>.tscn`) inherits `jetski/jetski.tscn` and sets the `Model` node's `hull_scene` to the `.glb` itself (the markers and handlebar are in it, so no wrapper scene is needed), the `Seat` marker 0.36 m above the seat's top, and the stern boarding point 0.25 m past the transom. The collision box and buoyancy points are jetski.tscn's on all four, so the hulls don't change how the craft ride or bump: the stats do that. The drawn hulls reach up to 0.25 m past the 2.7 × 1.0 m box (the Swordfish's bow and stern, the Skipjack's sides). `uv run --project pipeline python art/models/craft/_jetski.py` prints each craft's Seat marker.
+
+The shapes follow the stats only in looks. Collision boxes fitted to each hull were tried: they change how the pack bumps, so every race comes out differently, and on seed 2 Marina nose-dived landing on Koa's longer Swordfish. A hull that should ride or bump differently needs its collision box, buoyancy points or tuning changed and the every-course race run again.
+
+![The four craft in Marina's colours on the craft select screen: Tradewind, Swordfish, Petrel, Skipjack](https://raw.githubusercontent.com/astrosteveo/waterline/main/docs/screenshots/craft_hulls.png)
 
 ## Giving a craft a model of its own
+
+The easiest way is a kiln recipe: a new `JetSki(...)` in `art/models/craft/<id>.py`, built with `uv run --project pipeline kiln build models/craft/<id>`, then steps 3 and 4. By hand:
 
 1. Make a scene with a Node3D root and the model under it, turned to face -Z, with its keel at y = 0 and the middle of its length at the origin.
 2. Add the `Handlebar` marker with the handlebar's meshes under it, and the `FootLeft` and `FootRight` markers. Add `BottomLine` and `TrimLine` if the model should take the rider's colours; a model meant to be painted should be white or light grey where the paint goes.
@@ -57,9 +78,8 @@ The model keeps its painted materials in `_hull_materials` so that a rebuild fre
 ## Tests
 
 - `craft_long_hull`: the crash checks on the long hull (`test/craft/race_long_hull.tscn`), and a rider swimming up from behind climbs on at the moved stern point.
-- `craft_hull_scene` (25 checks, on `test/craft/race_generated_hull.tscn`): the pelvis at the seat, the hands at the grips (also with the bar turned), the feet on the footrests, Koa's three colours in the paint, the handstand holding the bars, and a thrown rider ending the climb within 5 cm of the seat.
-- `craft_hull_ghost`: the ghost's shaders, render priority and shadows on `test/craft/hull_preview.tscn` (the code-built hull, the generated hull in Dax's colours and as a ghost, side by side), and no engine errors for a model rebuilt in the frame it enters the tree.
-- `craft_hull_time_trial`: a one-lap record on the example craft; the ghost on the retry draws the hull scene see-through, without shadows, with its rider at the `Seat` marker.
+- `craft_hull_scene` (25 checks, Koa on the Swordfish): the pelvis at the seat, the hands at the grips (also with the bar turned), the feet on the footrests, Koa's three colours in the paint, the handstand holding the bars, and a thrown rider ending the climb within 5 cm of the seat.
+- `craft_hull_ghost`: the ghost's shaders, render priority and shadows on `test/craft/hull_preview.tscn` (the code-built hull, the Skipjack's hull in Dax's colours and as a ghost, side by side), and no engine errors for a model rebuilt in the frame it enters the tree.
+- `craft_hull_time_trial`: a one-lap record on the Swordfish; the ghost on the retry draws the hull scene see-through, without shadows, with its rider at the `Seat` marker.
 - `craft_scenes`: a test craft with a scene of its own races.
 
-Screenshots: `docs/screenshots/hull_scene_*.png`.

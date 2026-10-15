@@ -20,6 +20,8 @@ The computer rides each rider's default craft. The player rides `Game.player_cra
 | Petrel | Ines (280 kg) | 0.96 | 1.00 | 1.12 | 1.10 | tightest turns, holds the line, lowest top speed |
 | Skipjack | Dax (290 kg) | 1.00 | 1.14 | 1.04 | 0.88 | quickest off the mark, slides in turns |
 
+Each craft has a hull of its own whose shape shows its character (Swordfish long and narrow, Skipjack short and wide, Petrel a deep vee); see [Craft and hull scenes](Craft-and-Hull-Scenes#the-four-craft-hulls). The stats, not the shapes, set how they ride.
+
 Computer skill: Koa 0.9, Ines 0.8, Dax 0.7 (Marina is the default player rider). See [Computer riders](Computer-Riders).
 
 Measured on flat water, each rider on their default craft (`test/tools/rider_bench.py --flat`, repeatable to 0.01 s; `--craft ID` puts every rider on one craft):
