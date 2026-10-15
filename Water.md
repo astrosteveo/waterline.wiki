@@ -41,7 +41,7 @@ In `water/presets/`:
 
 ## Checks
 
-- **GPU against CPU height.** `res://test/water_match.tscn` draws the water from straight above with `test/ocean_height_debug.gdshader`, which encodes the drawn height in the red and green channels. `scene.check()` reads the frame back and compares 14,400 pixels with `Ocean.height_at_time()`. At three wave times: mean error 0.63 mm, RMS 0.80 mm, worst 3.4 mm (at the edge of the fine region, where the shortest waves start to fade). The `water_match` scenario runs it; by hand: `gdh live start --project . --session wm --scene res://test/water_match.tscn`, `gdh live step 30 --session wm`, `gdh live eval "scene.check()" --session wm`.
+- **GPU against CPU height.** `res://test/water_match.tscn` draws the water from straight above with `test/ocean_height_debug.gdshader`, which encodes the drawn height in the red and green channels. `scene.check()` reads the frame back and compares 14,400 pixels with `Ocean.height_at_time()`. At three wave times: mean error 0.63 mm, RMS 0.80 mm, worst 3.4 mm (at the edge of the fine region, where the shortest waves start to fade). The `water_match` scenario runs it; by hand: `gdh live start --project godot --session wm --scene res://test/water_match.tscn`, `gdh live step 30 --session wm`, `gdh live eval "scene.check()" --session wm`.
 - **By eye.** Five `WaterProbe` poles in `levels/water_test.tscn` are placed every physics tick at the CPU height; each turns from yellow to magenta exactly at that height, with black rings every 5 cm. The water meets every pole at the colour change (`docs/screenshots/m1_probe_waterline.png`).
 - **Frame time.** `gdh live bench 600` on an RTX 5080 at 1920×1080, the water alone: GPU median 0.61 ms, p99 0.86 ms.
 

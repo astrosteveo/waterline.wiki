@@ -30,6 +30,8 @@ These pages explain how the game works and why. Each page covers one part of the
 
 ## Where things are
 
+The Godot project is in `godot/` (where `res://` points); `tools/` holds the course tool and its specs, and `docs/` the screenshots. Inside `godot/`:
+
 ```
 water/          WaveSet + GerstnerWave, the Ocean autoload, OceanSurface, the water shader,
                 Floater, ShoreMap; presets/ (the wave presets)
@@ -54,9 +56,7 @@ levels/         the courses (<id>.tscn, <id>.course.tres, <id>_map.png, written 
                 course tool), open_water.tscn (free ride), water_test.tscn
 props/          crate.tscn
 debug/          WaterProbe, DebugHud (F3), RideRecorder, DemoDriver
-tools/courses/  course_tool.py and one JSON spec per course
 test/           check_project.sh (CI), scenarios/, every_course.tscn, water_match.tscn,
                 tools/ (autodrive.py, rider_bench.py), craft/, fixtures/
-docs/screenshots/  screenshots of finished work
 physics_layers.gd  the physics layer bits (PhysicsLayers.SCENERY and so on)
 ```
