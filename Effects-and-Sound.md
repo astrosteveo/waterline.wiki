@@ -8,17 +8,20 @@ The wake, spray, sound, announcer, and the options. See also [Water](Water) and 
 
 ## Spray
 
-`effects/spray.gd`, `spray.gdshader`: GPU particles in world space: a rooster tail from the jet while the intake bites, bow spray growing with the square of the speed, a sheet off the outside of a carve or slide (the side the craft slides toward), and a burst at each judged landing and each crash. The wind (`Ocean.wind`) pushes it at 0.8 m/s² per m/s of wind. The shader reads the wave height under each particle from the same Gerstner waves and fades the particle out over its last 0.35 m above the water, so nothing reaches the surface to be cut flat.
+`effects/spray.gd`, `spray.gdshader`: GPU particles in world space: a rooster tail from the jet while the intake bites, bow spray growing with the square of the speed, a sheet off the outside of a carve or slide (the side the craft slides toward), and a burst at each judged landing and each crash. The wind (`Ocean.wind`) pushes it at 0.8 m/s² per m/s of wind. Each emitter's particles leave with a share of the craft's velocity (`inherit_velocity_ratio`): what they lose, they fall behind by. The rooster tail keeps 0.7, the bow spray 0.4 (living 0.45 s), the carve sheet 0.5 and the landing splash 0.5, so each trails back from where it is thrown in a continuous sheet. A share near 1 keeps the spray in a cloud round the craft; near 0 a fast craft leaves it where it was thrown, in a line of puffs a frame's travel apart. The shader reads the wave height under each particle from the same Gerstner waves and fades the particle out over its last 0.35 m above the water, so nothing reaches the surface to be cut flat.
 
 Lessons, each seen in screenshots:
 
 - `billboard_keep_scale` must be on, or every particle draws a full meter across.
 - Particles must update every frame (`fixed_fps = 0`) and spawn over a small box, or a fast craft leaves them in rows.
+- A `GPUParticles3D` doesn't hand its velocity to its particles: it works it out twice a frame from one previous position, after the physics tick and again in process, where it has moved no further, so the renderer gets zero. `Spray` gives each emitter the craft's velocity itself (`RenderingServer.particles_set_emitter_velocity`), after the emitters' own processing (`process_priority` 1). Until issue #75 every share was in effect 0, so all the spray stayed where it was thrown: at full speed the bow spray drew as a string of separate puffs.
 - Spawn points sit above the waterline, because the water writes depth and cuts any particle below it with a hard straight edge.
 - A backlit, lit material keeps spray bright against the sun and dark at night.
 - Spray fades out within 3–6 m of the camera, so the chase camera never looks through a cloud.
 
-The spray is soft round puffs, a stylised look; at full speed the bow spray shows as a string of separate puffs (issue #75).
+The spray is soft round puffs, a stylised look.
+
+![The bow spray at full speed before issue #75 (top: a string of puffs from the side, thin trails from behind) and after (bottom)](https://raw.githubusercontent.com/astrosteveo/waterline/main/docs/screenshots/bow_spray.png)
 
 ## Sound
 
@@ -41,4 +44,4 @@ The menus share one look (`MenuStyle`); its font sits in a static variable, whic
 
 ## Tests
 
-`menu_options` (volume sliders and buses, rebinding, swapping a taken key, focus back on OPTIONS, settings saved and loaded, the pause menu).
+`spray_trails`: at full speed the rooster tail's particles reach less than 8.5 m behind the nozzle and the bow spray's less than 7.5 m (11.2 and 8.2 m when they kept none of the craft's velocity). `menu_options` (volume sliders and buses, rebinding, swapping a taken key, focus back on OPTIONS, settings saved and loaded, the pause menu).
