@@ -1,6 +1,6 @@
 # Waterline
 
-A jet ski racer in Godot 4.7 (Forward+, typed GDScript, Jolt physics), a spiritual successor to a 1996 jet ski racer. All names, art, sound and courses are original. How to run it and the controls are in the [README](https://github.com/astrosteveo/waterline#readme). What's planned or broken is in the [issues](https://github.com/astrosteveo/waterline/issues).
+A jet ski racer in Godot 4.7 (Forward+, typed GDScript, Jolt physics). A 1996 jet ski racer inspired it, but it aims for a sim feel, with craft that handle like real jet skis. All names, art, sound and courses are original. How to run it and the controls are in the [README](https://github.com/astrosteveo/waterline#readme). What's planned or broken is in the [issues](https://github.com/astrosteveo/waterline/issues).
 
 These pages explain how the game works and why. Each page covers one part of the game; update a page in the same change that alters what it describes.
 
