@@ -7,7 +7,7 @@ Races can have weather: waves, sky, light, fog, water colour, rain and wind, and
 - **`Weather`** (`weather/weather.gd`) extends `CourseConditions` with changes *relative* to the course, so one weather works on every course, day or night: a storm makes Gull Cove's waves higher and Lantern Harbor's night darker. A field at its default changes nothing. The fields it has from `CourseConditions` replace the course's values, as they do there.
 - **`Forecast`** (`weather/forecast.gd`) holds the weather a race starts in and, optionally, the weather it changes into when the leader starts a given lap, and over how long. `Forecast.pick(weathers, seed, laps)` draws one from a seed; `describe()` gives the menus' line ("FOG, THEN STORM ON LAP 2").
 - **`RaceWeather`** (`weather/race_weather.gd`): `Race` races in `Game.forecast` or the one `-- --weather` names and adds a `RaceWeather` node, which sets the start weather on copies of the course's environment, sky material and water material before the course enters the tree, then blends every value into the next weather with the waves' own ease (`Ocean.change_waves`), over the same wave time. The announcer calls the change with the weather's `announcement`.
-- **Time trials and stunt runs ignore forecasts**, so records and ghosts are always set on the course's own water. Ghost files are unchanged.
+- **Time trials and stunt runs ignore forecasts**, so records and ghosts are always set on the course's own water.
 
 | Field | Does |
 |---|---|
@@ -50,7 +50,7 @@ Within the ramps' limit, the storm's 130% is 130% on Gull Cove and Lantern Harbo
 - **Relative changes, not absolute values.** A weather scales the course's waves, sky and light instead of replacing them, so four weathers cover every course, by day and by night. Absolute overrides of the sun are in `CourseConditions` (issue #54), for a course variant.
 - **The waves only grow to the ramps' limit.** Higher troughs bared the ramps' front edge, and riders hit it head-on.
 - **One blend for everything.** The sky, light, fog and water follow the waves' own ease over the same wave time, so the picture and the physics change together and a replay sees the same change.
-- **The riders' mistakes have their own random generator.** The rain's `GPUParticles3D` takes a seed from the global generator when it is made; drawn from that generator, the computer riders' mistakes differed with and without rain. `Race._mistake_rng` is seeded first thing in `_ready()`, so the same seed rides the same race in any weather whose waves are the same (on Gull Cove Swell, a storm race is the same race to the millimetre as a calm one).
+- **The riders' mistakes have their own random generator**, because the rain's `GPUParticles3D` takes a seed from the global generator when it is made and would change them. The same seed rides the same race in any weather whose waves are the same (see [Computer riders](Computer-Riders#skill-and-mistakes)).
 - **High waves widen the computer riders' berth round rocks** (issue #66; see [Computer riders](Computer-Riders)).
 
 ## Cost

@@ -14,7 +14,7 @@ How the computer rides: the racing line, steering, speed, traffic, stunts and mi
 - **High waves widen the berth** by `high_wave_margin` (5 m) for each meter the waves' height (`WaveSet.max_height()` as the race starts) passes 1 m. The crests throw a craft into the air, where it can't turn, and in a bend it flies wide. On Gull Cove Swell (1.81 m) Dax flew 5 m wide in a second off a crest in the bend before Rock1 and hit it on 4 seeds in 10; with the margin, 6.3 m there, none did (issue #66).
 - It keeps a free gap per sample (walls, rocks, and at least 2.6 m on each buoy's passing side) that bounds every sideways shift a rider makes. Its curvature gives the speed it can be taken at. On Gull Cove it passes every buoy 2.6–3.9 m on its marked side and runs over both ramps.
 
-Before issue #74 the line had no key points for ramps: riders took them only because they sat on the line, and a line moved round a rock or another craft could miss one. With them, over seeds 1–3, riders take 497 of the 504 ramps they reach in calm water (491 before). In the storm they still pass beside about one ramp in thirty, as before: on lap 1 at Ebb Reef's first ramp, 55 m after the start, where the pack is still spread from the grid; and coming round a buoy just before Ebb Reef's second ramp and Gull Cove Swell's second, where the waves swing them wide.
+Over seeds 1–3, riders take 497 of the 504 ramps they reach in calm water; without the ramps' key points, when a line moved round a rock or another craft could miss a ramp, they took 491. In the storm they pass beside about one ramp in thirty: on lap 1 at Ebb Reef's first ramp, 55 m after the start, where the pack is still spread from the grid; and coming round a buoy just before Ebb Reef's second ramp and Gull Cove Swell's second, where the waves swing them wide.
 
 ## Riding
 
@@ -33,7 +33,7 @@ Before issue #74 the line had no key points for ramps: riders took them only bec
 
 **Mistakes:** once per lap, with a chance of 80% × (1 − skill), the rider picks one buoy to take on the wrong side (aiming for the wrong side of that buoy ignores the 2.6 m it otherwise keeps from buoys, but still keeps clear of rocks). Crashes come from the physics, as for the player: running wide into a rock, bumping in a pack.
 
-The mistakes are seeded from the rider's seed plus a draw from `Race._mistake_rng`, itself seeded with `randi()` first thing in `Race._ready()`, so every race differs but a gdh replay with the same `--seed` repeats. Its own generator keeps anything else the race makes from changing them: a weather's rain is a `GPUParticles3D`, which takes a seed from the global generator when it is made, and drawn from that generator the riders' mistakes differed with and without rain. Now the same seed rides the same race in any weather whose waves are the same.
+The mistakes are seeded from the rider's seed plus a draw from `Race._mistake_rng`, itself seeded with `randi()` first thing in `Race._ready()`, so every race differs but a gdh replay with the same `--seed` repeats. Its own generator keeps anything else the race makes from changing them: a weather's rain is a `GPUParticles3D`, which takes a seed from the global generator when it is made, and drawn from that generator the riders' mistakes would differ with and without rain. The same seed rides the same race in any weather whose waves are the same: on Gull Cove Swell, a storm race is the same race to the millimetre as a calm one.
 
 ## How they do
 

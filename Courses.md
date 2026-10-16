@@ -27,7 +27,7 @@ A course is a scene whose root is a `Course` node (`course/course.gd`), with the
 | Gull Cove Swell | Gull Cove in a bigger swell | 636 m | Gull Cove's scene on `cove_swell.tres` (troughs to −1.81 m) through `CourseInfo.overrides`; see [Course conditions](Course-Conditions). |
 | Gull Cove Reverse, Gull Cove Mirror | Gull Cove the other way round | 636 m | Written by the course tool's `--reverse` and `--mirror`; see [Course tool](Course-Tool). Not in a cup. |
 
-Computer races (four riders, 3 laps): Gull Cove 40–45 s laps; Whitecap Point 58–60 s laps; Lantern Harbor about 57 s laps (before issue #73 Koa won there every time, about 5 s ahead; now the winners vary); Ebb Reef (an elongated B: a long straight, a hairpin at the north end, an S through the reef) about 50 s laps, the field within 6 s. Every course with four computer riders on seeds 1–3 runs with no crashes and at most 3 misses by one rider; see [Testing](Testing).
+Computer races (four riders, 3 laps): Gull Cove 40–45 s laps; Whitecap Point 58–60 s laps; Lantern Harbor about 57 s laps; Ebb Reef (an elongated B: a long straight, a hairpin at the north end, an S through the reef) about 50 s laps, the field within 6 s. Every course with four computer riders on seeds 1–3 runs with no crashes and at most 3 misses by one rider; see [Testing](Testing).
 
 ### Gull Cove
 

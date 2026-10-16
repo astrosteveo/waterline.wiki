@@ -30,7 +30,7 @@ They check ranges, not exact values, so small tuning changes don't break them. E
 
 To race other seeds or some courses: `gdh live start --project godot --session ec --scene res://test/every_course.tscn --seed 2 -- --courses gull_cove,ebb_reef`. A full run takes about 3 minutes per seed.
 
-Over seeds 1–3 (84 rider races each): no crashes, 30 misses in calm water and 42 in the storm (44 and 45 before the ramp rule of issue #88).
+Over seeds 1–3 (84 rider races each): no crashes, 38 misses in calm water and 37 in the storm.
 
 ## Other tools
 

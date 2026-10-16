@@ -14,7 +14,7 @@ Lessons, each seen in screenshots:
 
 - `billboard_keep_scale` must be on, or every particle draws a full meter across.
 - Particles must update every frame (`fixed_fps = 0`) and spawn over a small box, or a fast craft leaves them in rows.
-- A `GPUParticles3D` doesn't hand its velocity to its particles: it works it out twice a frame from one previous position, after the physics tick and again in process, where it has moved no further, so the renderer gets zero. `Spray` gives each emitter the craft's velocity itself (`RenderingServer.particles_set_emitter_velocity`), after the emitters' own processing (`process_priority` 1). Until issue #75 every share was in effect 0, so all the spray stayed where it was thrown: at full speed the bow spray drew as a string of separate puffs.
+- A `GPUParticles3D` doesn't hand its velocity to its particles: it works it out twice a frame from one previous position, after the physics tick and again in process, where it has moved no further, so the renderer gets zero. `Spray` gives each emitter the craft's velocity itself (`RenderingServer.particles_set_emitter_velocity`), after the emitters' own processing (`process_priority` 1). Without it every share is in effect 0: the spray stays where it was thrown, and at full speed the bow spray draws as a string of separate puffs.
 - Spawn points sit above the waterline, because the water writes depth and cuts any particle below it with a hard straight edge.
 - A backlit, lit material keeps spray bright against the sun and dark at night.
 - Spray fades out within 3–6 m of the camera, so the chase camera never looks through a cloud.
@@ -25,7 +25,7 @@ The spray is soft round puffs, a stylised look.
 
 ## Sound
 
-`audio/sound_bank.gd`: every sound is generated in code at 22,050 Hz the first time it is used, no files; `SoundBank` is the one place sounds come from (issue #78 is replacing them with recordings).
+`audio/sound_bank.gd`: every sound is generated in code at 22,050 Hz the first time it is used, no files; `SoundBank` is the one place sounds come from (issue #78 is to remake them with a synthesis engine).
 
 - **Engine:** an 80 Hz stack of harmonics pulsing at 40 Hz over rough noise, a 0.5 s seamless loop. `EngineSound` (on each craft, 3D) sets its pitch from 0.55 at a standstill to 1.55 at the craft's top speed, plus 0.18 with the throttle and up to 0.35 more while the jet is out of the water, and its volume from −20 to −9 dB with throttle and speed.
 - **Water:** a hiss (band-limited noise) follows the speed while the hull is wet; a splash plays at each landing and crash.

@@ -19,7 +19,7 @@ A course can be raced in other conditions than its scene sets, without copying t
 
   The tool writes `levels/gull_cove_swell.course.tres`, a `CourseInfo` with the id `gull_cove_swell` that points at Gull Cove's scene and map. A variant can set `waves` (a `WaveSet`), `environment` (an `Environment`), `water` (water shader parameters, numbers or `[r, g, b]` colours, added to the spec's own), `lap_levels`, `lap_waves` (a `WaveSet` path per lap, or null to keep the lap before's waves) and `sun` (`{"color": [r, g, b], "energy": 0.7, "direction": [x, y, z]}`, each optional). The name and conditions line default to the course's, and the menu order to the course's plus 400. `--reverse` and `--mirror` drop the variants.
 - **By hand:** set `CourseInfo.overrides` to a `CourseConditions` resource in the Inspector. Files the tool writes are overwritten the next time it runs, so prefer the spec.
-- **From code:** `CourseConditions.apply_to(course)` sets the fields on a course scene. It works before the course enters the tree and on a course already in the tree.
+- **From code:** `CourseConditions.apply_to(course)` sets the fields on a course scene. It works before the course enters the tree and on a course already in the tree, where the waves, sky and water change at once and the race moves the level toward the new tide.
 
 ## What each field does
 
@@ -31,20 +31,16 @@ A course can be raced in other conditions than its scene sets, without copying t
 | `lap_levels` | `Course.lap_levels` (the tide) | the scene's tide |
 | `lap_waves` | `Course.lap_waves` (the waves per lap, see [Wave changes](Wave-Changes)) | the scene's waves per lap |
 | `sun_light_color` | the sun's light colour | alpha 0: the scene's colour |
-| `sun_light_energy` | the sun's energy; 0 turns the sun off (and hides it) | negative: the scene's energy |
+| `sun_light_energy` | the sun's energy (a night version of a day course dims it to moonlight); 0 turns the sun off (and hides it) | negative: the scene's energy |
 | `sun_direction` | the direction toward the sun | zero: the scene's direction |
-
-So a night version of a day course can dim the sun to moonlight.
-
-`apply_to()` also works on a course already in the tree: the waves, sky and water change at once, and the race moves the level toward the new tide.
 
 ## Decisions and why
 
-- **The overrides sit in their own resource, `CourseConditions`, not as four fields on `CourseInfo`.** A `Weather` resource (issue #23) needs the same fields plus rain and wind, so it can extend `CourseConditions` and reuse `apply_to()`.
+- **The overrides sit in their own resource, `CourseConditions`, not as fields on `CourseInfo`.** A `Weather` resource (issue #23) needs the same fields plus rain and wind, so it can extend `CourseConditions` and reuse `apply_to()`.
 - **`Race` applies them before the course enters the tree.** The scene's own `_ready` code then sets everything up once, from the new values: `OceanSurface` hands the waves to `Ocean` and copies the water material with its overrides, and `Course` sets the starting water level from `lap_levels`. This happens before the racers spawn and before anything that reads the course's waves, such as `Course.lap_waves` (see [Wave changes](Wave-Changes)), so a lap with no waves of its own falls back to the overridden waves.
 - **Water parameters are added to the scene's, not swapped for them.** Lantern Harbor's darker water sets four parameters; a version that changes only the crests should not lose the other three.
 - **Shared files never change.** `OceanSurface` sets its overrides on its own copy of `water/ocean_material.tres`, and the presets and environments are assigned, not edited, so the next race loads them unchanged.
-- **Records follow the course id.** `Records` and the ghost files are keyed by `CourseInfo.id`, so a version that shares a scene keeps its own records and ghost with no change to the record code.
+- **Records follow the course id.** `Records` and the ghost files are keyed by `CourseInfo.id`, so a version that shares a scene keeps its own records and ghost.
 
 ## Gull Cove Swell
 
