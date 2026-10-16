@@ -22,6 +22,7 @@ The line has no key points for ramps; riders take them only because they sit on 
 - **In the air** the rider levels the nose to 4° up for a flat landing.
 - **Stunts:** the rider judges each jump 0.1 s after take-off from the climb rate and height (air left = (v + √(v² + 2gh)) / g) and, half the time, barrel-rolls if the air left beats the roll by a margin that shrinks with skill and has some random misjudgement below skill 1, so a weaker rider can land mid-roll. Not with another craft within 10 m (`AIDriver.stunt_room`): a rolling craft can't steer, and riders rolling off a ramp side by side landed in each other.
 - **Traffic:** a craft within 14 m ahead and 2.5 m to the side moves the rider's target 3.5 m to the other side to pass it, shrinking to nothing in turns tighter than about 25 m. A craft alongside (within 3 m back to 4 m ahead) moves it 2.4 m away. Alongside a craft that is further round the course, with a buoy within 30 m or a tight turn, the rider eases to 60% throttle and drops in behind it; closing more than 2 m/s faster on a craft right in front, to 30%. Without these, four riders reached the slalom side by side and missed five buoys in three seconds, and the pack pushed riders wide into the rock after the hairpin.
+- **Ramps:** from 30 m before a ramp to 35 m past it (`RacingLine.near_ramp`, from the ramps' offsets) the rider makes no overtaking move, so it launches on its line, and eases to 60% throttle with a craft less than 18 m ahead in its lane (`AIDriver.ramp_gap`). Without these, riders launched nose to tail and the follower landed on the leader as it landed and slowed, or launched off line into the rock past the ramp (issue #88: three such crashes on Gull Cove's ramps over seeds 1–3 once the craft were rebalanced). With them the every-course race also misses fewer buoys (30 calm, 42 in the storm, from 44 and 45).
 - **Stuck:** under 1.5 m/s or going the wrong way for 1.8 s, with the rider aboard, it resets itself (`Race.rescue`).
 - **Catch-up:** up to 5% more thrust when 120 m or more behind the player and 5% less when that far ahead (`RaceRules.catch_up`).
 
@@ -35,6 +36,6 @@ The mistakes are seeded from the rider's seed plus a draw from `Race._mistake_rn
 
 ## How they do
 
-Every course with four computer riders on seeds 1–3 (84 rider races): no crashes, 44 misses in calm water and 45 in the storm, at most 3 by one rider. Before issue #66 they crashed 2 times in calm water and 4 in the storm. See [Testing](Testing) for the test.
+Every course with four computer riders on seeds 1–3 (84 rider races): no crashes, 30 misses in calm water and 42 in the storm. Before issue #66 they crashed 2 times in calm water and 4 in the storm. See [Testing](Testing) for the test.
 
 `-- --watch` lets the computer ride the player's craft too, to watch a whole field.

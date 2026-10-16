@@ -16,8 +16,8 @@ The computer rides each rider's default craft. The player rides `Game.player_cra
 | Craft | Default for | Top speed | Accel. | Handling | Grip | Character |
 |---|---|---|---|---|---|---|
 | Tradewind | Marina (300 kg) | 1.00 | 1.00 | 1.00 | 1.00 | the base craft |
-| Swordfish | Koa (330 kg) | 1.06 | 0.86 | 0.92 | 1.00 | fast once going, slow to get there and to turn |
-| Petrel | Ines (280 kg) | 0.96 | 1.00 | 1.12 | 1.10 | tightest turns, holds the line, lowest top speed |
+| Swordfish | Koa (330 kg) | 1.035 | 0.86 | 0.92 | 1.00 | fast once going, slow to get there and to turn |
+| Petrel | Ines (280 kg) | 0.985 | 1.04 | 1.12 | 1.10 | tightest turns, holds the line, lowest top speed |
 | Skipjack | Dax (290 kg) | 1.00 | 1.14 | 1.04 | 0.88 | quickest off the mark, slides in turns |
 
 Each craft has a hull of its own whose shape shows its character (Swordfish long and narrow, Skipjack short and wide, Petrel a deep vee); see [Craft and hull scenes](Craft-and-Hull-Scenes#the-four-craft-hulls). The stats, not the shapes, set how they ride.
@@ -29,11 +29,22 @@ Measured on flat water, each rider on their default craft (`test/tools/rider_ben
 | Rider | 0–40 km/h | 0–50 km/h | Top speed | Full-lock U-turn from top speed | Most slip | Speed after |
 |---|---|---|---|---|---|---|
 | Marina | 1.95 s | 2.98 s | 58.2 km/h | 2.63 s | 8.5° | 49.6 km/h |
-| Koa | 2.18 s | 3.18 s | 61.5 km/h | 2.87 s | 5.9° | 54.4 km/h |
-| Ines | 2.00 s | 3.20 s | 55.9 km/h | 2.38 s | 6.4° | 49.2 km/h |
+| Koa | 2.20 s | 3.28 s | 60.1 km/h | 2.87 s | 5.8° | 53.3 km/h |
+| Ines | 1.90 s | 2.93 s | 57.4 km/h | 2.37 s | 8.1° | 48.9 km/h |
 | Dax | 1.72 s | 2.62 s | 58.3 km/h | 2.40 s | 29.4° | 38.5 km/h |
 
-On waves the same runs vary by about 0.2 s between repeats (the craft meets different swells), so compare riders on flat water. On Gull Cove, each rider alone on the computer driver at skill 1.0 over 3 laps: Koa 1:58.71, Marina 1:59.80, Dax 1:59.99, Ines 2:00.55. The spread is 1.5%, so the choice is about feel, not a best rider. On Lantern Harbor's long straights Koa pulls further ahead (issue #73).
+On waves the same runs vary by about 0.2 s between repeats (the craft meets different swells), so compare riders on flat water.
+
+**On the courses.** Each rider alone on their own craft, driven by the computer at skill 1.0 for 3 laps (so only the craft differ), behind the fastest:
+
+| Course | Swordfish | Tradewind | Skipjack | Petrel |
+|---|---|---|---|---|
+| Gull Cove | +0.3% | +0.5% | +0.9% | fastest |
+| Whitecap Point | +0.1% | +0.1% | fastest | +0.1% |
+| Lantern Harbor | fastest | +1.8% | +1.3% | +2.4% |
+| Ebb Reef | +0.4% | +0.5% | +1.7% | fastest |
+
+Each craft has a course it suits: the Swordfish the long straights of Lantern Harbor, the Petrel the turns of Gull Cove and Ebb Reef. Before issue #73 the Swordfish (top speed 1.06) was 3.4% ahead on Lantern Harbor and the Petrel (0.96, acceleration 1.00) the slowest everywhere, so Koa won every computer race there, about 5 s ahead. At their own skills Koa (0.9, the best rider) is still a little quicker alone, by 0–1.3% and 2.6% on Lantern Harbor; in the pack the winners now vary from course to course and seed to seed.
 
 ## The select screens
 
