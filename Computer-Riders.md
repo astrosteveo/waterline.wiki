@@ -37,6 +37,6 @@ The mistakes are seeded from the rider's seed plus a draw from `Race._mistake_rn
 
 ## How they do
 
-Every course with four computer riders on seeds 1–3 (84 rider races): no crashes, 38 misses in calm water and 37 in the storm (30 and 42 before the ramps were on the line, issue #74: the runs vary that much with any change to the line). Before issue #66 they crashed 2 times in calm water and 4 in the storm. See [Testing](Testing) for the test.
+Every course with four computer riders on seeds 1–3 (84 rider races): no crashes, 38 misses in calm water and 37 in the storm. Any change to the line moves each count by several misses either way. See [Testing](Testing) for the test.
 
 `-- --watch` lets the computer ride the player's craft too, to watch a whole field.
