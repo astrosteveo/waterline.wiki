@@ -24,14 +24,14 @@ These pages explain how the game works and why. Each page covers one part of the
 - [Races](Races): the race, the rules, the HUD, the results, the command line.
 - [Computer riders](Computer-Riders): the racing line, steering, traffic, skill and mistakes.
 - [Game modes](Game-Modes): the menus, championship, time trial, stunt mode, ghosts and records.
-- [Effects and sound](Effects-and-Sound): wake, spray, sound, the announcer, options.
+- [Effects and sound](Effects-and-Sound): wake, spray, the engines and the other sounds, the announcer, options.
 
 **Working on it**
 - [Testing](Testing): CI, the gdh scenarios, the every-course test, builds, and what the checks can't see.
 
 ## Where things are
 
-The Godot project is in `godot/` (where `res://` points); `art/` holds the recipes kiln builds the models and textures from, `pipeline/` kiln itself, `tools/` the course tool and its specs, and `docs/` the screenshots. Inside `godot/`:
+The Godot project is in `godot/` (where `res://` points); `art/` holds the recipes kiln builds the models, textures and sounds from, `pipeline/` kiln itself, `tools/` the course tool and its specs, and `docs/` the screenshots. Inside `godot/`:
 
 ```
 water/          WaveSet + GerstnerWave, the Ocean autoload, OceanSurface, the water shader,
@@ -39,7 +39,7 @@ water/          WaveSet + GerstnerWave, the Ocean autoload, OceanSurface, the wa
 environment/    sky shader, day and night environments, Sun, Terrain and its shader, Rock, Pier,
                 LampPost, HarborBuilding, SceneryModel; materials/ (terrain, rock, wood)
 assets/         what kiln builds from art/: models/ (craft, riders, course, harbor, rocks,
-                plants, props) and textures/
+                plants, props), textures/ and audio/ (engines, water, race)
 jetski/         JetSki, JetSkiTuning, RiderControls, PlayerInput; tuning/default.tres;
                 model/ (JetSkiModel and the hull paint shaders)
 cameras/        ChaseCamera, FreeCamera, CameraSwitcher
@@ -54,7 +54,7 @@ game/           the Game autoload (scene flow), Championship, CupInfo, Records, 
 cups/           the championship cups (<id>.cup.tres)
 menus/          the menus (main_menu.tscn is the main scene), MenuStyle, OptionsPanel
 effects/        Wake, Spray, EngineSound, Rain
-audio/          SoundBank (every sound, generated in code)
+audio/          SoundBank (the sounds by name), EngineVoice and each craft's engine (engines/)
 levels/         the courses (<id>.tscn, <id>.course.tres, <id>_map.png, written by the
                 course tool), open_water.tscn (free ride), water_test.tscn
 props/          crate.tscn

@@ -25,12 +25,43 @@ The spray is soft round puffs, a stylised look.
 
 ## Sound
 
-`audio/sound_bank.gd`: every sound is generated in code at 22,050 Hz the first time it is used, no files; `SoundBank` is the one place sounds come from (issue #78 is to remake them with a synthesis engine).
+Every sound is made by kiln from the recipes in `art/audio/`, in Python with kiln's synthesis kit (see [kiln's README](https://github.com/astrosteveo/waterline/blob/main/pipeline/README.md#a-sound-recipe)), and written as WAV files to `assets/audio/`; nothing is recorded or taken from a sound library. `SoundBank` names the sounds the game plays besides the engines; each craft's `EngineVoice` (`audio/engines/<craft>.tres`) holds its engine's. Look at a recipe's preview sheet in `build/kiln/audio/.../preview.png` (waveform, spectrogram, loop seam), and at a `gdh movie`'s `audio.png` for how it plays in the game; then listen.
 
-- **Engine:** an 80 Hz stack of harmonics pulsing at 40 Hz over rough noise, a 0.5 s seamless loop. `EngineSound` (on each craft, 3D) sets its pitch from 0.55 at a standstill to 1.55 at the craft's top speed, plus 0.18 with the throttle and up to 0.35 more while the jet is out of the water, and its volume from −20 to −9 dB with throttle and speed.
-- **Water:** a hiss (band-limited noise) follows the speed while the hull is wet; a splash plays at each landing and crash.
-- **Race:** `RaceSounds` plays countdown beeps, a bell or buzz at each buoy, a ring chime and a finish fanfare.
-- **Buses:** Master (with a hard limiter at −0.5 dB), Engine, Effects. No music yet (issue #79). Before the limiter and a quieter, darker hiss, four craft at speed clipped 5707 samples in 9 s; after, a 30 s four-craft recording peaks at −0.46 dBFS.
+### Engines
+
+Each craft has an engine of its own, to suit how it rides:
+
+| Craft | Engine | Idle, full throttle, limiter (rpm) |
+|---|---|---|
+| Skipjack | two-stroke twin: raspy, quick to rev, stuttering off the throttle | 1400, 7000, 7300 |
+| Petrel | two-stroke triple: a smoother, higher buzz | 1350, 7100, 7400 |
+| Tradewind | four-stroke triple: even, with a growl at the top | 1750, 7800, 8100 |
+| Swordfish | four-stroke four: deep and heavy, slow to wind up | 1600, 7300, 7600 |
+
+The engine model (`art/audio/engines/_engine.py`) builds each firing as an exact click shaped into a pressure pulse and coloured by the exhaust's resonances. A two-stroke fires every cylinder each turn and a four-stroke every other turn, so Skipjack at 7000 rpm fires 233 times a second and Tradewind at 8000 rpm 200. The cylinders burn a little differently, which gives the lope at the engine's cycle rate, and each firing varies, more at low revs and light load. Under the firings run a burst of noise with each (the rasp of a two-stroke's port), the intake breathing, the water-cooled exhaust gurgling at the waterline at low revs, mechanical patter, and the jet pump's whine at its blade rate (the pump is on the crankshaft: 3 blades at 8000 rpm whine at 400 Hz). Kiln makes 1.2 s loops at five revs from idle to the limiter, with the throttle open (`<craft>_on_<rpm>`) and shut (`<craft>_off_<rpm>`: weak firings, a two-stroke missing some), and the starter cranking the engine over until it catches (`starts_<craft>`).
+
+`EngineSound` (on each craft) works out the revs (`rpm`) the way a jet ski's go:
+
+- The throttle sets them, more than the speed: idle + (full − idle) × √thrust, since the pump's thrust grows with the square of its revs, and 3% higher at top speed, where the water rammed into the intake eases the pump. They head there with the voice's spool times, slower up under load than with the pump out of the water, and faster down (the loaded pump brakes the engine). From a standstill Tradewind reaches 7630 rpm in a second at full throttle; let go at 54 km/h, its revs fall to idle in about 1.5 s while the craft coasts on to 28 km/h.
+- With the intake out of the water (`JetSki.intake_wet`) the pump has nothing to push and 40% throttle takes the engine to its limiter, which cuts the ignition for 45 ms each time the revs reach it: in the air at full throttle the engine bounces off it.
+- The lanyard: when the rider comes off the craft (the physics already cuts the thrust) the engine stops and its revs die within half a second. As the rider climbs back on the starter cranks it over; it catches 0.55 s in (`EngineVoice.start_catch`, `CATCH` in the recipe), its revs flaring to 1.5 times idle.
+
+The two loops either side of the revs play, crossfaded at equal power on a log scale of revs and bent in pitch to them (by at most about a fifth), the throttle-open and throttle-shut recordings crossfaded by the load (the thrust, 0 while the limiter cuts). Loops that can't be heard are paused. `EngineVoice.problems()` checks a voice's loops are at the revs it lists and loop.
+
+### Water
+
+Most of what water sounds like is air bubbles ringing (`art/audio/water/_water.py`): a bubble of radius r rings at about 3.26 / r Hz (1 mm at 3.3 kHz, 10 mm at 330 Hz), dies away faster the smaller it is, and rises in pitch as it does; there are many more small bubbles than large. Splashes, the wake's fizz and water lapping at the hull are crowds of them over the broadband noise of spray.
+
+- **Loops**, set by the speed, how much of the hull is wet and the thrust: `hull_wash` (lapping and gurgling, a little even at a standstill, gone by 10 m/s), `hull_rush` (spray hissing off the hull, small bubbles fizzing, the hull chattering over ripples; from 3 m/s, full by 16) and `hull_jet` (the jet's water roaring out of the nozzle, bent in pitch with the revs, silent with the intake out of the water).
+- **Splashes:** three each of `hop`, `land` and `crash`, and four hull `slaps`. A slap plays when a hull point meets the water faster than 1.5 m/s (`JetSki.slam_speed`), at most every 0.14 s, louder up to 5 m/s; coming down after a hop of 0.12–0.3 s, a small splash instead. A jump long enough to be judged splashes through `landed`, a crash through `crashed`. On open water at full throttle in a turn the hull slams down faster than 2.2 m/s about every 3 s.
+
+### Race
+
+`RaceSounds` plays the start clock's beep at each count, the starter's air horn at the start (two horns a major third apart, as a dual-tone horn has), a buoy's bronze bell for a buoy passed on its marked side (a bell's partials aren't harmonic: hum, prime, minor third, fifth, octave and higher, each dying at its own rate), a dull clank and a buzz for a miss, a struck-bar chime for a stunt ring, and a brass fanfare at the finish.
+
+### Buses
+
+Master (with a hard limiter at −1.5 dB), Engine (the engines, starters and jets), Effects (the water, splashes and race sounds). Four craft at full throttle within 3–8 m of the camera at the start peak at −0.6 dB on the Engine bus and −4.3 dB on Master; a 30 s recording of a four-craft race peaks at −3.4 dB. No music yet (issue #79).
 
 ## Announcer
 
@@ -44,4 +75,4 @@ The menus share one look (`MenuStyle`); its font sits in a static variable, whic
 
 ## Tests
 
-`spray_trails`: at full speed the rooster tail's particles reach less than 8.5 m behind the nozzle and the bow spray's less than 7.5 m (11.2 and 8.2 m when they kept none of the craft's velocity). `menu_options` (volume sliders and buses, rebinding, swapping a taken key, focus back on OPTIONS, settings saved and loaded, the pause menu).
+`engine_sound`: idling at a standstill; full throttle near full revs within 1.5 s; let go, back near idle while the craft coasts on; in the air up to the limiter, which cuts; a landing splashes; thrown off, the engine stops; climbing on, the starter cranks and it catches; every voice's loops at their revs. `spray_trails`: at full speed the rooster tail's particles reach less than 8.5 m behind the nozzle and the bow spray's less than 7.5 m (11.2 and 8.2 m when they kept none of the craft's velocity). `menu_options` (volume sliders and buses, rebinding, swapping a taken key, focus back on OPTIONS, settings saved and loaded, the pause menu).
