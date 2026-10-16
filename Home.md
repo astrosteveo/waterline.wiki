@@ -18,6 +18,7 @@ These pages explain how the game works and why. Each page covers one part of the
 **Courses and races**
 - [Courses](Courses): how a course works, and the courses that ship.
 - [Course tool](Course-Tool): laying out a course from a spec, reversed and mirrored versions.
+- [Scenery](Scenery): the kiln-built models and textures courses are drawn in, and the palm trees.
 - [Course conditions](Course-Conditions): racing a course in other waves, sky, water, tide or sun.
 - [Weather](Weather): weathers, forecasts, rain and wind.
 - [Races](Races): the race, the rules, the HUD, the results, the command line.
@@ -30,13 +31,15 @@ These pages explain how the game works and why. Each page covers one part of the
 
 ## Where things are
 
-The Godot project is in `godot/` (where `res://` points); `tools/` holds the course tool and its specs, and `docs/` the screenshots. Inside `godot/`:
+The Godot project is in `godot/` (where `res://` points); `art/` holds the recipes kiln builds the models and textures from, `pipeline/` kiln itself, `tools/` the course tool and its specs, and `docs/` the screenshots. Inside `godot/`:
 
 ```
 water/          WaveSet + GerstnerWave, the Ocean autoload, OceanSurface, the water shader,
                 Floater, ShoreMap; presets/ (the wave presets)
-environment/    sky shader, day and night environments, Sun, Terrain, Rock, Pier, LampPost,
-                HarborBuilding
+environment/    sky shader, day and night environments, Sun, Terrain and its shader, Rock, Pier,
+                LampPost, HarborBuilding, SceneryModel; materials/ (terrain, rock, wood)
+assets/         what kiln builds from art/: models/ (craft, riders, course, harbor, rocks,
+                plants, props) and textures/
 jetski/         JetSki, JetSkiTuning, RiderControls, PlayerInput; tuning/default.tres;
                 model/ (JetSkiModel and the hull paint shaders)
 cameras/        ChaseCamera, FreeCamera, CameraSwitcher

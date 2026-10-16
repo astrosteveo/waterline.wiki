@@ -1,6 +1,6 @@
 # Courses
 
-How a course is built and measured, and the courses that ship. See also [Course tool](Course-Tool) (how courses are laid out and written), [Course conditions](Course-Conditions) (racing a course in other conditions), [Wave changes](Wave-Changes), [Weather](Weather) and [Races](Races).
+How a course is built and measured, and the courses that ship. See also [Course tool](Course-Tool) (how courses are laid out and written), [Scenery](Scenery) (the models and textures the courses are drawn in), [Course conditions](Course-Conditions) (racing a course in other conditions), [Wave changes](Wave-Changes), [Weather](Weather) and [Races](Races).
 
 ## How a course works
 
@@ -12,9 +12,9 @@ A course is a scene whose root is a `Course` node (`course/course.gd`), with the
 - **Progress.** `Course.track()` finds the nearest centre-line sample, searching only ±24 samples around the last one, so a racer can't jump to another part of the course that lies close by (the legs either side of Gull Cove's hairpin spit are 45 m apart). It refines between samples and keeps `distance`, which grows by one course length per lap; race positions sort by it. `Course.relocate()` searches the whole line after a teleport and keeps `distance` continuous.
 - **Gates.** Each `Buoy` under the course's `Buoys` node (in order of travel) becomes a `CourseGate`: a line through the buoy, square to the centre line there, reaching to both walls plus 6 m. A racer passes it when its movement between two physics ticks crosses the line going forward; the crossing point says which side it passed on. Red buoys are kept on the racer's right (pass to their left), yellow buoys on the left. The race checks the next three gates, so crossing a later gate first counts the skipped ones as missed; a gate left 30 m behind without a crossing (after a teleport) is missed too. The finish line is a gate at offset 0; a lap counts when the racer crosses it forward having travelled at least one course length minus 60 m since the last lap, so crossing it at the start, backwards, or back and forth never counts.
 - **Buoys** are moored `RigidBody3D`s (80 kg, physics layer 4): springs pull each to its anchor, to the water height and upright along the waves. A head-on hit at 50 km/h costs the craft 30% of its speed and pushes the buoy 2 m, after which it swings back; as a kinematic body it had stopped the craft dead. Gates use the anchor position. Buoys flash white when the player passes them and dark on a miss, and can carry a lamp (`Buoy.lamp_energy`).
-- **Ramps** (`course/ramp.gd`) are code-built wedges (physics layer 1, friction 0.05) from 2 m under the water's rest level to a 1.8 m lip over 12 m (17.6°), so a craft always meets the slope even in Gull Cove Swell's 1.81 m troughs. The jet has no water on the ramp, so the craft coasts up it. `ramp_bottom` in the spec makes a deeper ramp at the same slope. `Course.wave_height_limit()` is the shallowest ramp foot under the lowest tide less 0.2 m: deeper troughs bare a ramp's front edge, and riders hit it head-on.
+- **Ramps** (`course/ramp.gd`) are wedges built from code (physics layer 1, friction 0.05) and drawn by a kiln model fitted to them from 2 m under the water's rest level to a 1.8 m lip over 12 m (17.6°), so a craft always meets the slope even in Gull Cove Swell's 1.81 m troughs. The jet has no water on the ramp, so the craft coasts up it. `ramp_bottom` in the spec makes a deeper ramp at the same slope. `Course.wave_height_limit()` is the shallowest ramp foot under the lowest tide less 0.2 m: deeper troughs bare a ramp's front edge, and riders hit it head-on.
 - **Physics layers** (`physics_layers.gd`): 1 scenery (terrain, rocks, ramps, gate pylons; the chase camera's ray stops at these), 2 craft, 3 course walls, 4 floating things (buoys, crates). Jet skis collide with all four.
-- **Swappable models.** Buoys, stunt rings, lamp posts and harbour buildings are built in code and each draws a child named "Model" in place of its own mesh. Ramps, rocks, piers and the start gate don't take one yet (issue #77).
+- **Models.** Buoys, ramps, the start gate, rocks, piers, lamp posts and harbour buildings draw kiln-built models fitted to the collision shapes the physics uses, the terrain is drawn in kiln's textures, and palm trees grow on the islands; see [Scenery](Scenery).
 
 ## The courses
 
@@ -37,7 +37,7 @@ Over ramp 1 at 54 km/h the craft leaves the lip at 17.5° nose up, rises 2.8 m a
 
 ## Tests
 
-`course_buoys`, `course_laps`, `course_ramps`, `course_walls`, `course_reset`, one per course (`course_whitecap_point`: airborne over 5% of the time; `course_lantern_harbor`: night environment, over 20 lights, darker water; `course_ebb_reef`: the level at 0, −0.9 and −1.8 m on laps 1–3), `course_swell`, and `every_course` (see [Testing](Testing)).
+`course_buoys`, `course_laps`, `course_ramps`, `course_walls`, `course_reset`, `scenery_kiln` (see [Scenery](Scenery)), one per course (`course_whitecap_point`: airborne over 5% of the time; `course_lantern_harbor`: night environment, over 20 lights, darker water; `course_ebb_reef`: the level at 0, −0.9 and −1.8 m on laps 1–3), `course_swell`, and `every_course` (see [Testing](Testing)).
 
 ## Rough edges
 
