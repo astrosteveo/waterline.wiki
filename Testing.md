@@ -26,7 +26,7 @@ They check ranges, not exact values, so small tuning changes don't break them. E
 
 ## Every course
 
-`test/scenarios/every_course.scenario.json` starts `test/every_course.tscn`, which races four computer riders over every course in `Game.courses`, all laps, on seed 1, one course after another. A course added to `Game.courses` is raced with no change to the test. The scenario fails if a rider doesn't finish within 150 s of race time per lap, crashes, is disqualified or misses more than 3 buoys, and on any engine error or warning. It prints each course's lap times, misses and crashes per rider as `game:` lines on stderr. `every_course_storm` races the same courses in the storm (`-- --weather storm`).
+`test/scenarios/every_course.scenario.json` starts `test/every_course.tscn`, which races four computer riders over every course in `Game.courses`, all laps, on seed 1, one course after another. A course added to `Game.courses` is raced with no change to the test. The scenario fails if a rider doesn't finish within 150 s of race time per lap, crashes, is disqualified or misses more than 3 buoys, and on any engine error or warning. It prints each course's lap times, misses, crashes and ramps taken per rider as `game:` lines on stderr: a ramp counts as taken when a rider still aboard passes its middle within its width, and each one passed beside is printed with how far from the middle (`ramp:` lines). That isn't a failure: a rider makes way for another craft. `every_course_storm` races the same courses in the storm (`-- --weather storm`).
 
 To race other seeds or some courses: `gdh live start --project godot --session ec --scene res://test/every_course.tscn --seed 2 -- --courses gull_cove,ebb_reef`. A full run takes about 3 minutes per seed.
 
