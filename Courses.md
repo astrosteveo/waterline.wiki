@@ -37,8 +37,4 @@ Over ramp 1 at 54 km/h the craft leaves the lip at 17.5° nose up, rises 2.8 m a
 
 ## Tests
 
-`course_buoys`, `course_laps`, `course_ramps`, `course_walls`, `course_reset`, `scenery_kiln` (see [Scenery](Scenery)), one per course (`course_whitecap_point`: airborne over 5% of the time; `course_lantern_harbor`: night environment, over 20 lights, darker water; `course_ebb_reef`: the level at 0, −0.9 and −1.8 m on laps 1–3), `course_swell`, and `every_course` (see [Testing](Testing)).
-
-## Rough edges
-
-- The terrain is flat-shaded with 4 m cells, so the edges of shallow areas show straight facets through the water (issue #76).
+`course_buoys`, `course_laps`, `course_ramps`, `course_walls`, `course_reset`, `scenery_kiln` and `terrain_shallows` (see [Scenery](Scenery)), one per course (`course_whitecap_point`: airborne over 5% of the time; `course_lantern_harbor`: night environment, over 20 lights, darker water; `course_ebb_reef`: the level at 0, −0.9 and −1.8 m on laps 1–3), `course_swell`, and `every_course` (see [Testing](Testing)).
