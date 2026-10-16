@@ -4,7 +4,7 @@ A rider and a craft are separate, so any rider can ride any craft. See also [Jet
 
 ## Profiles
 
-`CraftProfile` (`craft/*.tres`) holds a craft's id, name, one-line description, scene, base `JetSkiTuning` and four stats. `RiderProfile` (`riders/*.tres`) holds a rider's name, a one-line description, colours (including the hull's bottom, so riders tell apart from behind), a weight, a default craft and the computer skill. A racer's tuning is built in two steps (`CraftProfile.tuning_for(rider)`), the craft's stats first, then the rider's weight:
+`CraftProfile` (`craft/*.tres`) holds a craft's id, name, one-line description, scene, base `JetSkiTuning` and four stats. `RiderProfile` (`riders/*.tres`) holds a rider's name, a one-line description, body and gear (`model`, below), colours (including the hull's bottom, so riders tell apart from behind), a weight, a default craft and the computer skill. A racer's tuning is built in two steps (`CraftProfile.tuning_for(rider)`), the craft's stats first, then the rider's weight:
 
 - **`CraftProfile.tuned(base)`.** **Top speed s, acceleration a:** thrust × a, linear drag × a/s, quadratic drag × a/s². Top speed solves thrust = linear·v + quadratic·v², so a keeps it and s scales it; a scales the push from a standstill. **Handling h:** turn rates, yaw response and yaw acceleration × h. **Grip g:** `grip_g` and `grip_rate` × g; a computer rider counts on `cornering × g` in the turns.
 - **`RiderProfile.tuned(base)`, the weight:** every force that scales with the body (thrust, drag, buoyancy, damping, torques) scales with the mass too, so the weight changes collisions (who pushes whom), not the ride.
@@ -46,6 +46,29 @@ On waves the same runs vary by about 0.2 s between repeats (the craft meets diff
 
 Each craft has a course it suits: the Swordfish the long straights of Lantern Harbor, the Petrel the turns of Gull Cove and Ebb Reef. Before issue #73 the Swordfish (top speed 1.06) was 3.4% ahead on Lantern Harbor and the Petrel (0.96, acceleration 1.00) the slowest everywhere, so Koa won every computer race there, about 5 s ahead. At their own skills Koa (0.9, the best rider) is still a little quicker alone, by 0–1.3% and 2.6% on Lantern Harbor; in the pack the winners now vary from course to course and seed to seed.
 
+## The riders' bodies
+
+Each rider has a body and gear of their own, built by [kiln](https://github.com/astrosteveo/waterline/blob/main/pipeline/README.md) from a recipe in `art/models/riders/`: `_rider.py` builds a rider from its build and gear (`Rider`), and `marina.py`, `koa.py`, `ines.py` and `dax.py` each set their own. `RiderProfile.model` points at the built `assets/models/riders/<id>.glb`, and `RiderProfile.dress(model)` puts it on a `JetSkiModel` (`rider_scene`) and paints the craft and the gear in the rider's colours. A `JetSkiModel` with no rider set draws Marina.
+
+| Rider | Build | Gear |
+|---|---|---|
+| Marina | the base: shoulders 0.42 m apart | full-face helmet and visor, a vest with two straps |
+| Koa | broad: shoulders 0.47 m apart, a 4% longer back, limbs and body 16% thicker | full-face helmet, a bulky vest with three straps and a high collar |
+| Ines | slight: shoulders 0.38 m apart, a 4% shorter back, 13% thinner | open-face helmet, goggles and a ponytail, a slim vest with one strap |
+| Dax | wiry: shoulders 0.4 m apart, 6% thinner | full-face helmet with a motocross peak, a shorty wetsuit (bare forearms and shins), a vest with two straps |
+
+About 2,200 to 2,500 triangles each.
+
+**Parts.** A rider scene is a set of rigid parts that `JetSkiModel` poses from code, each a node found by name; everything under a part moves with it. `Torso` (the suit from the seat to the neck, with the vest and straps under it) and `Head` (neck, helmet, visor, goggles, hair) turn with the spine. `ThighLeft`, `ShinLeft`, `UpperArmLeft` and `ForearmLeft` (and Right) each run from one joint to the next. `BootLeft` and `GloveLeft` (and Right) sit at the foot and the hand. Markers named `Pelvis`, `HipLeft`, `KneeLeft`, `FootLeft`, `ShoulderLeft`, `ElbowLeft` and `HandLeft` (and Right) mark the joints as built. The recipe builds the rider seated in the riding pose on the Tradewind with the controls centred, by the same rules as `JetSkiModel._riding_joints()`, so a rider on the Tradewind draws exactly as built. The model takes the rider's hip and shoulder width, the length of the back and of each limb, and each part's place on its joints from the markers.
+
+**Posing.** The pose is a set of joints: the hands on the grips (0.33 m either side of the `Handlebar` marker), the feet on the footrests, the spine tipping about the pelvis with the lean and into the turn. The knees and elbows are placed by limb length (two-bone IK, `JetSkiModel._bend`), bent the way the code-built rider's offsets pointed, so each modelled limb keeps its length in every pose. The code-built boxes stretched freely between joints placed by fixed offsets; modelled arms posed that way would have shrunk to two thirds of their length in the thrown, swimming and handstand poses. When the joints are further apart than a limb reaches (a far handlebar), the limb is straight and stretched evenly. The thrown and swimming poses' hand and foot offsets scale with the rider's arm and leg length (`POSE_ARM`, `POSE_LEG`), so they reach a little short of a straight limb, and the handstand stands the shoulders over the bar with the arms nearly straight. Off the craft the back stands up straight (the riding pose leans it 27° forward) and the boots keep their riding angle to the shins; on the craft the boots stand flat on the footrests.
+
+**Paint.** Materials named `Suit...`, `Vest...` and `Helmet...` are painted the rider's suit, vest and helmet colour times their own: white takes the colour, and the light grey `SuitShade` on the shins and forearms a darker shade of the suit. Skin, hair, visor, straps, gloves and boots keep their own colours. Each material is copied and given the alpha-hash fade or the ghost look, as the hull's are.
+
+`JetSkiModel.rider_joint(name)` gives where a joint is drawn in the world (`pelvis`, `hand_l`, `foot_r` and so on), for tests.
+
+![The four riders on their own craft (left to right Dax, Ines, Koa and Marina), and Marina behind them in each pose](https://raw.githubusercontent.com/astrosteveo/waterline/main/docs/screenshots/riders.png)
+
 ## The select screens
 
 **Rider select** (`menus/rider_select.tscn`): the riders down the left (focus moves with ui_up/ui_down, the list wraps, the mouse works too), the focused rider on their default craft floating on Gull Cove in the middle with the camera circling it, and a panel on the right with the name, the line and the weight, the one thing the rider still changes (a `StatBar`: 3 at 300 kg, a point per 15 kg, half steps, `RiderProfile.weight_rating`). ui_accept sets `Game.player_rider`, sets `Game.player_craft` to the rider's default craft and opens the craft select.
@@ -56,4 +79,4 @@ Both screens extend `CraftShowcase` (`menus/craft_showcase.gd`), which holds the
 
 ## Tests
 
-`riders_select` (the stats shown per rider, the list wrapping, racing as Ines against the other three with Ines's handling and weight, the computer riders on their own stats), `craft_select`, and `ghost_chosen_craft` (see [Game modes](Game-Modes)).
+`riders_kiln` on `test/craft/rider_preview.tscn` (the four riders on their own craft, and Marina steering hard, thrown, swimming, climbing on and in a handstand): each rider's own body, colours and gear, Koa 9.4 cm broader at the shoulders than Ines, the boots flat while riding, and every limb its built length in every pose. `riders_select` (the stats shown per rider, the list wrapping, racing as Ines against the other three with Ines's handling and weight, the computer riders on their own stats), `craft_select`, and `ghost_chosen_craft` (see [Game modes](Game-Modes)).

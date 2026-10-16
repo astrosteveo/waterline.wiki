@@ -26,7 +26,7 @@ Without its rider the craft's engine cuts out, it brakes at 1.1/s and drifts gen
 
 A crash at 55 km/h on open water costs about 4.7 s (71 m less in 12 s at full throttle; control returns 3.45 s after the crash). A hit that drops the rider beside the craft costs less (control back in 1.4–2 s, but the craft is stopped).
 
-The model (`JetSkiModel`) keeps the rider's parts under their own node; `set_rider(mode, pelvis, blend)` places the rider's pelvis in the world while off the craft, with tumbling, swimming (crawl strokes) and climbing poses blended from joint positions.
+The model (`JetSkiModel`) keeps the rider's parts under their own node; `set_rider(mode, pelvis, blend)` places the rider's pelvis in the world while off the craft, with tumbling, swimming (crawl strokes) and climbing poses blended from joint positions. The parts and how the limbs bend are in [Riders and craft](Riders-and-Craft#the-riders-bodies).
 
 ## Stunts
 

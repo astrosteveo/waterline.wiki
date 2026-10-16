@@ -43,7 +43,7 @@ cameras/        ChaseCamera, FreeCamera, CameraSwitcher
 course/         Course, CourseGate, CourseProgress, CourseInfo, CourseConditions, Buoy, Ramp,
                 StartGate, StuntRing
 craft/          CraftProfile, the four craft (.tres), example craft scenes, hulls/
-riders/         RiderProfile and the four riders (.tres)
+riders/         RiderProfile and the four riders (.tres); their bodies are in assets/models/riders/
 race/           Race (race.tscn), RaceRules, RacerState, AIDriver, RacingLine, TimeTrial,
                 StuntMode, ghosts, HUD, results, Announcer, PauseMenu
 weather/        Weather, Forecast, RaceWeather and the weathers (<id>.weather.tres)

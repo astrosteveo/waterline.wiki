@@ -27,7 +27,7 @@ The long hull spends about 3 percentage points less of the race in the air at th
 
 ## Hull scenes
 
-`JetSkiModel.hull_scene` draws any scene as the hull instead of the code-built one, and the code-built rider rides it. A craft scene sets it on its `Model` node. The hull scene is in model space (-Z forward, +Y up, origin on the keel at mid-length) and marks where the rider holds on with named `Marker3D` nodes, found by name anywhere under its root:
+`JetSkiModel.hull_scene` draws any scene as the hull instead of the code-built one, and the rider (see [Riders and craft](Riders-and-Craft#the-riders-bodies)) rides it. A craft scene sets it on its `Model` node. The hull scene is in model space (-Z forward, +Y up, origin on the keel at mid-length) and marks where the rider holds on with named `Marker3D` nodes, found by name anywhere under its root:
 
 - `Handlebar`: the steering pivot. It turns about its own Y axis with the steering (24° at full lock), and so does everything under it, so the handlebar's meshes go under it. The hands hold it 0.33 m either side along its X axis (`JetSkiModel.GRIP_SPREAD`).
 - `FootLeft` and `FootRight`: the footrests.
@@ -78,8 +78,8 @@ The easiest way is a kiln recipe: a new `JetSki(...)` in `art/models/craft/<id>.
 ## Tests
 
 - `craft_long_hull`: the crash checks on the long hull (`test/craft/race_long_hull.tscn`), and a rider swimming up from behind climbs on at the moved stern point.
-- `craft_hull_scene` (25 checks, Koa on the Swordfish): the pelvis at the seat, the hands at the grips (also with the bar turned), the feet on the footrests, Koa's three colours in the paint, the handstand holding the bars, and a thrown rider ending the climb within 5 cm of the seat.
-- `craft_hull_ghost`: the ghost's shaders, render priority and shadows on `test/craft/hull_preview.tscn` (the code-built hull, the Skipjack's hull in Dax's colours and as a ghost, side by side), and no engine errors for a model rebuilt in the frame it enters the tree.
+- `craft_hull_scene` (26 checks, Koa on the Swordfish): Koa's own body, the pelvis at the seat, the hands at the grips (also with the bar turned), the feet on the footrests with the gloves and boots drawn there, Koa's three colours in the paint, the handstand holding the bars, and a thrown rider ending the climb within 5 cm of the seat.
+- `craft_hull_ghost`: the ghost's shaders, render priority and shadows (the rider's too) on `test/craft/hull_preview.tscn` (the code-built hull, the Skipjack's hull in Dax's colours and as a ghost, side by side), and no engine errors for a model rebuilt in the frame it enters the tree.
 - `craft_hull_time_trial`: a one-lap record on the Swordfish; the ghost on the retry draws the hull scene see-through, without shadows, with its rider at the `Seat` marker.
 - `craft_scenes`: a test craft with a scene of its own races.
 
