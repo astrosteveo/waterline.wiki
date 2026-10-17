@@ -31,7 +31,7 @@ These pages explain how the game works and why. Each page covers one part of the
 
 ## Where things are
 
-The Godot project is in `godot/` (where `res://` points); `art/` holds the recipes kiln builds the models, textures and sounds from, `pipeline/` kiln itself, `tools/` the course tool and its specs, and `docs/` the screenshots. Inside `godot/`:
+The Godot project is in `godot/` (where `res://` points); `art/` holds the recipes kiln builds the models, textures and sounds from, `pipeline/` kiln itself, `tools/` the course tool and its specs and the voice tool that records the announcer, and `docs/` the screenshots. Inside `godot/`:
 
 ```
 water/          WaveSet + GerstnerWave, the Ocean autoload, OceanSurface, the water shader,
@@ -39,7 +39,7 @@ water/          WaveSet + GerstnerWave, the Ocean autoload, OceanSurface, the wa
 environment/    sky shader, day and night environments, Sun, Terrain and its shader, Rock, Pier,
                 LampPost, HarborBuilding, SceneryModel; materials/ (terrain, rock, wood)
 assets/         what kiln builds from art/: models/ (craft, riders, course, harbor, rocks,
-                plants, props), textures/ and audio/ (engines, water, race)
+                plants, props), textures/ and audio/ (engines, water, race, music)
 jetski/         JetSki, JetSkiTuning, RiderControls, PlayerInput; tuning/default.tres;
                 model/ (JetSkiModel and the hull paint shaders)
 cameras/        ChaseCamera, FreeCamera, CameraSwitcher
@@ -54,12 +54,13 @@ game/           the Game autoload (scene flow), Championship, CupInfo, Records, 
 cups/           the championship cups (<id>.cup.tres)
 menus/          the menus (main_menu.tscn is the main scene), MenuStyle, OptionsPanel
 effects/        Wake, Spray, EngineSound, Rain
-audio/          SoundBank (the sounds by name), EngineVoice and each craft's engine (engines/)
+audio/          SoundBank (the sounds by name), EngineVoice and each craft's engine (engines/),
+                the Music autoload
 levels/         the courses (<id>.tscn, <id>.course.tres, <id>_map.png, written by the
                 course tool), open_water.tscn (free ride), water_test.tscn
 props/          crate.tscn
 debug/          WaterProbe, DebugHud (F3), RideRecorder, DemoDriver
 test/           check_project.sh (CI), scenarios/, every_course.tscn, water_match.tscn,
-                tools/ (autodrive.py, rider_bench.py), craft/, fixtures/
+                tools/ (autodrive.py, rider_bench.py, announcer_lines.tscn), craft/, fixtures/
 physics_layers.gd  the physics layer bits (PhysicsLayers.SCENERY and so on)
 ```

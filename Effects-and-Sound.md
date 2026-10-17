@@ -1,6 +1,6 @@
 # Effects and sound
 
-The wake, spray, sound, announcer, and the options. See also [Water](Water) and [Weather](Weather) (rain).
+The wake, spray, sound, music, announcer, and the options. See also [Water](Water) and [Weather](Weather) (rain).
 
 ## Wake
 
@@ -61,18 +61,36 @@ Most of what water sounds like is air bubbles ringing (`art/audio/water/_water.p
 
 ### Buses
 
-Master (with a hard limiter at −1.5 dB), Engine (the engines, starters and jets), Effects (the water, splashes and race sounds). Four craft at full throttle within 3–8 m of the camera at the start peak at −0.6 dB on the Engine bus and −4.3 dB on Master; a 30 s recording of a four-craft race peaks at −3.4 dB. No music yet (issue #79).
+Master (with a hard limiter at −1.5 dB), Engine (the engines, starters and jets), Effects (the water, splashes and race sounds), Music, and Voice (the announcer), which ducks Engine and Music while he speaks. Four craft at full throttle within 3–8 m of the camera at the start peak at −0.6 dB on the Engine bus and −4.3 dB on Master; a 30 s recording of a four-craft race peaks at −3.4 dB.
+
+## Music
+
+Three tracks, written as code in `art/audio/music/` and played by a band of instruments made with kiln's kit (`_band.py`: drums from sines and noise, a plucked synth bass and a slapped one, an FM electric piano, a pad, a steel pan and a marimba from struck modes, a synth lead, brass, an arpeggio pluck). A song is written down as lines of notes over bars (`C5 - E5 . G5`, a step a token), drum patterns (`x...x...`), chord progressions in lead-sheet names (`Fmaj7 | Em7 A7`, voiced close and led smoothly) and bass patterns from the chords; `Song.render` mixes the parts to stereo with a reverb, an echo, ducking under the kick for the parts that pump, and a compressor, and the whole loops (notes and tails past the end come in at the start). Kiln writes them as Ogg Vorbis; each `.ogg.import` has `loop=true`.
+
+| Track | Where | Feel |
+|---|---|---|
+| Slack Tide | the menus | 104 bpm, F major: steel pan over an electric piano chopping the offbeats, soft hand drums; 24 bars, 55 s |
+| Open Throttle | races | 136 bpm, A minor: a galloping bass pumping with the kick, arpeggios, synth lead and brass stabs; 40 bars, 71 s |
+| Reef Runner | races | 118 bpm, B minor funk: slapped bass, electric piano stabs, steel pan, congas, a lead for the chorus; 32 bars, 65 s |
+
+`Music` (autoload) plays one track at a time on the Music bus, fading the last out as the next comes in: Slack Tide in every scene but a race; in a race nothing through the countdown, then the course's track with the starting horn. The courses take the race tracks in turn, in the order `Game.courses` lists them. While the game is paused the music dips 8 dB and plays on. In the game the loop has no gap or click: across Slack Tide's join a recording holds its level and its biggest step is no bigger than elsewhere.
 
 ## Announcer
 
-`race/announcer.gd`: lines across the top of the screen, one at a time for 2.4 s, dropped if they waited 3 s, important ones cutting in. It calls the start, lead changes (at most every 5 s), the player moving up, the final lap, crashes, stunts, full power, disqualifications, the winner, photo finishes (under 0.3 s apart), the tide, a weather change, and in the solo modes ring chains, lap records and the last ten seconds. `Announcer.history` keeps every line for tests.
+`race/announcer.gd`: lines across the top of the screen and a voice on the Voice bus, one at a time for 2.4 s (or while the voice speaks, if longer), dropped if they waited 3 s, important ones cutting in and cutting off the voice, so the announcer never talks over himself. It calls the start, lead changes (at most every 5 s), the player moving up, the final lap, crashes, stunts, full power, disqualifications, the winner, photo finishes (under 0.3 s apart), the tide, a weather change, and in the solo modes ring chains, lap records and the last ten seconds. `Announcer.history` keeps every line shown and `voiced` each one's id, for tests.
+
+Each kind of call is a template in `Announcer.CALLS` with {rider}, {course}, {stunt}, {place}, {rings} or {time} in it; the screen shows it in capitals with the rider's name coloured, the voice says it with places as words ("second"). Every line is recorded whole, a clip for each rider, course and stunt it names, so the voice keeps its delivery: `Announcer.every_line` lists all 164 (four riders, seven course names, four stunts, four weathers), each with an id that names its clip, `assets/audio/voice/<id>.ogg` (`wins_koa_gull_cove`, `moves_up_marina_second`, `rings_5`). A solo finish's voice leaves out the time the screen shows, and ring chains past 15 only show.
+
+`tools/voice/voice_tool.py` records them with VoiceStudio, running locally: it asks the game for the lines (`test/tools/announcer_lines.tscn`), records each new or changed one in the VoiceStudio profile "Waterline Announcer" (made from its "Hype Host" voice, with a fixed seed; an original designed voice, not a clone of anyone's), trims the silence round it, fades its ends and brings every clip to one loudness (−17 dB RMS over the speech, peaks under −1 dB), and writes Ogg. `tools/voice/voice.lock.json` records the words and settings of each clip. `--check` has VoiceStudio's speech recognition hear every clip back and lists the ones that don't say their line: all 164 match (it hears "Ines" as "Ennis").
+
+While the announcer speaks, compressors keyed to the Voice bus duck the music (by about 10 dB) and the engines (about 4 dB), so he's heard over four craft.
 
 ## Options
 
-`Settings` (autoload) applies and saves master, engine and effects volumes (linear 0–1 on the buses), fullscreen, and every rebindable action's events (`user://settings.cfg`). `OptionsPanel` works over the main menu and over the pause menu: sliders, a FULLSCREEN: ON/OFF button, a keyboard and a gamepad button per action (press it, then the new key or button; Escape cancels; a binding taken by another action swaps), RESET CONTROLS, CLEAR RECORDS (press twice). Closing OPTIONS returns the focus to it.
+`Settings` (autoload) applies and saves master, engine, effects, music and voice volumes (linear 0–1 on the buses), fullscreen, and every rebindable action's events (`user://settings.cfg`). `OptionsPanel` works over the main menu and over the pause menu: sliders, a FULLSCREEN: ON/OFF button, a keyboard and a gamepad button per action (press it, then the new key or button; Escape cancels; a binding taken by another action swaps), RESET CONTROLS, CLEAR RECORDS (press twice). Closing OPTIONS returns the focus to it.
 
 The menus share one look (`MenuStyle`); its font sits in a static variable, which `Game._exit_tree` releases so nothing is reported leaked at exit.
 
 ## Tests
 
-`engine_sound`: idling at a standstill; full throttle near full revs within 1.5 s; let go, back near idle while the craft coasts on; in the air up to the limiter, which cuts; a landing splashes; thrown off, the engine stops; climbing on, the starter cranks and it catches; every voice's loops at their revs. `spray_trails`: at full speed the rooster tail's particles reach less than 8.5 m behind the nozzle and the bow spray's less than 7.5 m (11.2 and 8.2 m when they kept none of the craft's velocity). `menu_options` (volume sliders and buses, rebinding, swapping a taken key, focus back on OPTIONS, settings saved and loaded, the pause menu).
+`announcer_voice`: the call to the start line says its clip, the start cuts it off with its own, every line the game can call has a clip, the voice ducks the music and engines. `music`: Slack Tide in the menus on the Music bus at 60%; a race silent through the countdown, its course's track with the horn; the courses taking the tracks in turn; every track looping; Slack Tide again back in the menus. `engine_sound`: idling at a standstill; full throttle near full revs within 1.5 s; let go, back near idle while the craft coasts on; in the air up to the limiter, which cuts; a landing splashes; thrown off, the engine stops; climbing on, the starter cranks and it catches; every voice's loops at their revs. `spray_trails`: at full speed the rooster tail's particles reach less than 8.5 m behind the nozzle and the bow spray's less than 7.5 m (11.2 and 8.2 m when they kept none of the craft's velocity). `menu_options` (volume sliders and buses, rebinding, swapping a taken key, focus back on OPTIONS, settings saved and loaded, the pause menu).
