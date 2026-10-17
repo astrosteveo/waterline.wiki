@@ -49,7 +49,7 @@ Each craft's hull is built by [kiln](https://github.com/astrosteveo/waterline/bl
 - **Hood:** a cowl from a steep back face at the seat, up to its peak under the handlebar, then down and wider over the bow deck.
 - **Console and seat:** the seat's pedestal between the footwells and a crowned seat on it; footwell mats either side; a jet nozzle out of the transom.
 - **Handlebar:** the bar, its clamp and two grips (0.33 m either side) under the `Handlebar` marker; the steering column below it doesn't turn.
-- **Markers:** `Handlebar`, `FootLeft`, `FootRight` (in the footwells a little ahead of the pelvis), `BottomLine` (3 cm above the chine amidships) and `TrimLine` (17 cm under the deck edge amidships).
+- **Markers:** `Handlebar`, `FootLeft`, `FootRight` (in the footwells a little ahead of the pelvis), `BottomLine` (3 cm above the chine amidships), `TrimLine` (17 cm under the deck edge amidships), and `SeatMarker`, where the craft scene's `Seat` marker must be (`JetSki.seat_marker()`).
 
 The hull, hood and the light parts are white, so they take the rider's colours: the bottom colour below the chine, a trim stripe, the hull colour above it and on the hood. The deck, console, seat, rub rail and handlebar keep their own dark colours. About 1,800 triangles each.
 
@@ -60,7 +60,7 @@ The hull, hood and the light parts are white, so they take the rider's colours: 
 | Petrel | 2.9 × 1.12 m | a deep 25° vee, wide chine lips, flared sides, a high bow and hood | (0, 0.9, 0.41) | 1.7 m |
 | Skipjack | 2.72 × 1.2 m | short and wide: a flat 13° bottom, small chines, a blunt bow, a tall hood | (0, 0.9, 0.33) | 1.61 m |
 
-Each craft scene (`craft/<id>.tscn`) inherits `jetski/jetski.tscn` and sets the `Model` node's `hull_scene` to the `.glb` itself (the markers and handlebar are in it, so no wrapper scene is needed), the `Seat` marker 0.1 m above the seat's top (where a seated person's hip joints are, `SEAT_CLEARANCE`), and the stern boarding point 0.25 m past the transom. The collision box and buoyancy points are jetski.tscn's on all four, so the hulls don't change how the craft ride or bump: the stats do that. The drawn hulls reach up to 0.25 m past the 2.7 × 1.0 m box (the Swordfish's bow and stern, the Skipjack's sides). `uv run --project pipeline python art/models/craft/_jetski.py` prints each craft's Seat marker.
+Each craft scene (`craft/<id>.tscn`) inherits `jetski/jetski.tscn` and sets the `Model` node's `hull_scene` to the `.glb` itself (the markers and handlebar are in it, so no wrapper scene is needed), the `Seat` marker 0.1 m above the seat's top (where a seated person's hip joints are, `SEAT_CLEARANCE`), and the stern boarding point 0.25 m past the transom. The collision box and buoyancy points are jetski.tscn's on all four, so the hulls don't change how the craft ride or bump: the stats do that. The drawn hulls reach up to 0.25 m past the 2.7 × 1.0 m box (the Swordfish's bow and stern, the Skipjack's sides). `uv run --project pipeline python art/models/craft/_jetski.py` prints each craft's Seat marker, and the hull model's `SeatMarker` is there too: `riders_kiln` fails if a craft scene's `Seat` isn't.
 
 The shapes follow the stats only in looks. Collision boxes fitted to each hull were tried: they change how the pack bumps, so every race comes out differently, and on seed 2 Marina nose-dived landing on Koa's longer Swordfish. A hull that should ride or bump differently needs its collision box, buoyancy points or tuning changed and the every-course race run again.
 
